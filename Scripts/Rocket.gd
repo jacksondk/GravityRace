@@ -91,6 +91,8 @@ func finish(player = null):
 		"time": elapsed,
 		"fuel": fuel,
 		"life": life,
+		"max_fuel": max_fuel,
+		"max_life": max_life,
 		"score": int(elapsed) # currently score is just time in ms
 	}
 	# notify the level to record/transition to score scene
