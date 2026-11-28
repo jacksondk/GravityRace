@@ -4,11 +4,9 @@ var rocket_start_pos;
 var gui
 var level
 var start_time = 0
-var level_tree
 
 func _init(_level):
 	self.level = _level
-	level_tree = get_tree()
 
 func _ready():
 	rocket_start_pos = self.get_node("Rocket").position
