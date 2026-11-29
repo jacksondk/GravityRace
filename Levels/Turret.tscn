@@ -1,9 +1,10 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://Scripts/Turret.gd" id="1"]
+[ext_resource type="Texture2D" path="res://Graphics/turret.png" id="2"]
 
 [sub_resource type="CircleShape2D" id="1"]
-radius = 11.0
+radius = 9.0
 
 [node name="Turret" type="StaticBody2D"]
 collision_layer = 1
@@ -12,3 +13,15 @@ script = ExtResource("1")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
 shape = SubResource("1")
+
+[node name="Base" type="Sprite2D" parent="."]
+texture_filter = 1
+texture = ExtResource("2")
+region_enabled = true
+region_rect = Rect2(0, 32, 32, 32)
+
+[node name="Head" type="Sprite2D" parent="."]
+texture_filter = 1
+texture = ExtResource("2")
+region_enabled = true
+region_rect = Rect2(0, 0, 32, 32)

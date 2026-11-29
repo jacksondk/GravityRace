@@ -81,6 +81,9 @@ func _ready():
 		goal.connect("player_stayed_long_enough", Callable(self, "finish"))
 	
 func finish(player = null):
+	# A wrecked rocket must not score, even if its wreck is sitting in the goal.
+	if life <= 0:
+		return
 	# Compute elapsed time since level start (ms)
 	var elapsed = 0
 	if "start_time" in level_node:
@@ -184,4 +187,4 @@ func damage(amount):
 func restart():
 	# Make the rocket visible and return to start
 	self.get_node("AnimatedSprite2D").visible = true
-	level_node.new_rocket()
+	level_node.fail()

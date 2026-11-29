@@ -1,41 +1,71 @@
 extends StaticBody2D
 # Stationary enemy. Tracks and shoots the rocket while it has a clear line of sight.
-# Drop Levels/Turret.tscn into any level; tune the exports in the Inspector.
+# Drop Levels/Turret.tscn into any level, pick the `mount` side and tune the exports.
+#
+# Sprites come from one sheet, Graphics/turret.png (32x32 frames, 12 columns):
+#   row 0: head, 12 aim directions (30 degree steps, clockwise from up), idle
+#   row 1: mounting bases: floor, ceiling, left wall, right wall (columns 0-3)
+#   row 2: head, same 12 directions, alerted (red eye)
+# The node origin is the head's pivot; the wall surface is 12px from it (6px from the
+# tile edge when the pivot is placed 12px off the wall).
+# Regenerate the sheet with a script or paint over it; the layout is all that matters.
 
+enum Mount { FLOOR, CEILING, LEFT_WALL, RIGHT_WALL }
+
+@export var mount: Mount = Mount.FLOOR
 @export var detection_range: float = 450.0
 @export var fire_interval: float = 1.5
 @export var bullet_speed: float = 200.0
 @export var bullet_damage: int = 10
 @export var aim_speed: float = 3.0  # radians per second
+@export var aim_limit_degrees: float = 100.0  # how far the barrel may turn from straight out of the wall
 
 const BULLET_SCENE = preload("res://Levels/Bullet.tscn")
-const MUZZLE_DISTANCE = 18.0
+const MUZZLE_DISTANCE = 15.0
+const FRAME = 32
+const DIRECTIONS = 12
 
+var out_angle = -PI / 2.0  # direction pointing away from the mounting surface
 var aim_angle = -PI / 2.0
 var cooldown = 0.5
 var alerted = false
 
 func _ready():
 	add_to_group("turret")
+	out_angle = [-PI / 2.0, PI / 2.0, 0.0, PI][mount]
+	aim_angle = out_angle
+	$Base.region_rect = Rect2(mount * FRAME, FRAME, FRAME, FRAME)
+	_update_head()
 
 func _physics_process(delta):
 	var rocket = get_parent().get_node_or_null("Rocket")
 	var in_view = rocket != null and _can_see(rocket)
 	if in_view != alerted:
 		alerted = in_view
-		queue_redraw()
+		_update_head()
 	if not in_view:
 		cooldown = max(cooldown, 0.5)  # short reaction delay when the rocket reappears
 		return
 
 	var target_angle = (rocket.global_position - global_position).angle()
-	aim_angle = rotate_toward(aim_angle, target_angle, aim_speed * delta)
-	queue_redraw()
+	var limit = deg_to_rad(aim_limit_degrees)
+	var reachable = out_angle + clamp(angle_difference(out_angle, target_angle), -limit, limit)
+	aim_angle = rotate_toward(aim_angle, reachable, aim_speed * delta)
+	_update_head()
 
 	cooldown -= delta
 	if cooldown <= 0 and abs(angle_difference(aim_angle, target_angle)) < 0.2:
 		_fire()
 		cooldown = fire_interval
+
+# Pick the head frame closest to the current aim angle.
+func _update_head():
+	var step = TAU / DIRECTIONS
+	var index = int(round((aim_angle + PI / 2.0) / step)) % DIRECTIONS
+	if index < 0:
+		index += DIRECTIONS
+	var row = 2 if alerted else 0
+	$Head.region_rect = Rect2(index * FRAME, row * FRAME, FRAME, FRAME)
 
 func _can_see(rocket) -> bool:
 	if rocket.life <= 0:
@@ -55,13 +85,3 @@ func _fire():
 	bullet.damage = bullet_damage
 	get_parent().add_child(bullet)
 	bullet.global_position = global_position + dir * MUZZLE_DISTANCE
-
-func _draw():
-	var body_col = Color(0.55, 0.2, 0.2) if alerted else Color(0.35, 0.38, 0.45)
-	draw_circle(Vector2.ZERO, 11, body_col.darkened(0.4))
-	draw_circle(Vector2.ZERO, 9, body_col)
-	var dir = Vector2.from_angle(aim_angle)
-	draw_line(dir * 4, dir * 17, Color(0.2, 0.22, 0.27), 5.0)
-	draw_line(dir * 4, dir * 17, body_col.lightened(0.2), 2.5)
-	var eye = Color(1, 0.25, 0.2) if alerted else Color(0.4, 0.1, 0.1)
-	draw_circle(Vector2.ZERO, 3, eye)

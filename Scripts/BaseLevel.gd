@@ -46,6 +46,11 @@ func record_score(details):
 	Highscore.set_pending_score(details)
 	Fade.change_scene_to_file("res://UIScenes/score.tscn")
 
+# The rocket was destroyed: no score, show the failed screen instead.
+func fail():
+	GlobalState.failed_scene = scene_file_path
+	Fade.change_scene_to_file("res://UIScenes/failed.tscn")
+
 func exit():
 	Fade.change_scene_to_file("res://UIScenes/score.tscn")
 
