@@ -27,6 +27,7 @@ func new_rocket():
 	var rocket = get_node("Rocket")
 	rocket.reset_to_start()
 	get_tree().call_group("bullets", "queue_free")
+	get_tree().call_group("turret", "reset")
 	gui.stop()
 	start_time = Time.get_ticks_msec()
 

@@ -6,6 +6,7 @@ extends StaticBody2D
 #   row 0: head, 12 aim directions (30 degree steps, clockwise from up), idle
 #   row 1: mounting bases: floor, ceiling, left wall, right wall (columns 0-3)
 #   row 2: head, same 12 directions, alerted (red eye)
+#   row 3: wrecked turret incl. base, one per mount (columns 0-3), shown once destroyed
 # The node origin is the head's pivot; the wall surface is 12px from it (6px from the
 # tile edge when the pivot is placed 12px off the wall).
 # Regenerate the sheet with a script or paint over it; the layout is all that matters.
@@ -29,13 +30,63 @@ var out_angle = -PI / 2.0  # direction pointing away from the mounting surface
 var aim_angle = -PI / 2.0
 var cooldown = 0.5
 var alerted = false
+var destroyed = false
 
 func _ready():
 	add_to_group("turret")
 	out_angle = [-PI / 2.0, PI / 2.0, 0.0, PI][mount]
 	aim_angle = out_angle
-	$Base.region_rect = Rect2(mount * FRAME, FRAME, FRAME, FRAME)
+	_apply_state()
+
+# Called by the player's bullets. A destroyed turret never fires again.
+func destroy():
+	if destroyed:
+		return
+	destroyed = true
+	alerted = false
+	set_physics_process(false)
+	_apply_state()
+	_explode()
+
+# Called when the level restarts without reloading (Home key).
+func reset():
+	destroyed = false
+	alerted = false
+	cooldown = 0.5
+	aim_angle = out_angle
+	set_physics_process(true)
+	_apply_state()
+
+func _apply_state():
+	$Head.visible = not destroyed
+	var base_row = 3 if destroyed else 1
+	$Base.region_rect = Rect2(mount * FRAME, base_row * FRAME, FRAME, FRAME)
 	_update_head()
+
+func _explode():
+	var sound = AudioStreamPlayer2D.new()
+	sound.stream = load("res://Sound/explosion.wav")
+	sound.volume_db = -8.0
+	add_child(sound)
+	sound.play()
+	sound.finished.connect(sound.queue_free)
+
+	var fx = CPUParticles2D.new()
+	fx.one_shot = true
+	fx.amount = 24
+	fx.lifetime = 0.7
+	fx.explosiveness = 1.0
+	fx.direction = Vector2.from_angle(out_angle)
+	fx.spread = 120.0
+	fx.initial_velocity_min = 50.0
+	fx.initial_velocity_max = 140.0
+	fx.gravity = Vector2(0, 150)
+	fx.scale_amount_min = 1.5
+	fx.scale_amount_max = 3.5
+	fx.color = Color(1, 0.65, 0.2)
+	add_child(fx)
+	fx.emitting = true
+	get_tree().create_timer(1.5).timeout.connect(fx.queue_free)
 
 func _physics_process(delta):
 	var rocket = get_parent().get_node_or_null("Rocket")

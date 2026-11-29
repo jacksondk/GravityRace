@@ -26,8 +26,8 @@ Level numbers are 1-based in `Highscore` and `BaseLevel`, but 0-based in `Global
 
 **Rocket** (`Scripts/Rocket.gd`, `Rocket.tscn`, `CharacterBody2D`): it does its own physics in `_process` instead of using Godot's built-in physics. It accumulates a `speed` vector from the level's gravity, thrust and drag, then calls `move_and_collide`. Collisions with nodes under `Powerups` apply the powerup. Other collisions deal damage proportional to impact speed and bounce. Thrust comes from `ui_up` or the Xbox right trigger (axis 5). The run only starts on the first input. When the `Goal` area reports the rocket stayed inside long enough, `finish()` builds the score dictionary. The score is currently just elapsed milliseconds.
 
-**Turrets** (`Levels/Turret.tscn`, `Scripts/Turret.gd`) can be dropped into any level as a direct child of the level node. A turret tracks and shoots the node named `Rocket` while it has line of sight. Its `Bullet`s call `damage(amount)` on whatever they hit, and `BaseLevel.new_rocket()` clears them.
+**Turrets** (`Levels/Turret.tscn`, `Scripts/Turret.gd`) can be dropped into any level as a direct child of the level node. A turret tracks and shoots the node named `Rocket` while it has line of sight. Its `Bullet`s call `damage(amount)` on whatever they hit, and `BaseLevel.new_rocket()` clears them. The rocket shoots with `ui_select` (space); its friendly bullets call `destroy()` on turrets, which then show a wreck sprite and never fire again until `reset()`.
 
-**Level 3** is built procedurally. `Scripts/Level3.gd` fills a `TileMapLayer` and carves out the corridors at `_ready`, and it also repositions the rocket, goal and powerup. Levels 1 and 2 are laid out in the editor.
+All levels are laid out in the editor (Level 3 was converted from a procedural maze to a baked tilemap).
 
 Input uses Godot's built-in `ui_*` actions; there are no custom input actions in `project.godot`.

@@ -1,6 +1,9 @@
 [gd_scene format=3 uid="uid://eals8m240w30"]
 
 [ext_resource type="Script" uid="uid://ledfamf3oagp" path="res://Scripts/GUI.gd" id="1"]
+[ext_resource type="Texture2D" path="res://Graphics/icon_life.png" id="life_icon"]
+[ext_resource type="Texture2D" path="res://Graphics/icon_fuel.png" id="fuel_icon"]
+[ext_resource type="Texture2D" path="res://Graphics/icon_speed.png" id="speed_icon"]
 
 [node name="CanvasLayer" type="CanvasLayer" unique_id=82778099]
 
@@ -50,6 +53,30 @@ size_flags_horizontal = 3
 [node name="StatusContainer" type="HBoxContainer" parent="GUI/HBoxContainer" unique_id=1860341399]
 layout_mode = 2
 alignment = 2
+
+[node name="Icons" type="VBoxContainer" parent="GUI/HBoxContainer/StatusContainer"]
+layout_mode = 2
+
+[node name="LifeIcon" type="TextureRect" parent="GUI/HBoxContainer/StatusContainer/Icons"]
+texture_filter = 1
+custom_minimum_size = Vector2(24, 24)
+layout_mode = 2
+texture = ExtResource("life_icon")
+stretch_mode = 3
+
+[node name="FuelIcon" type="TextureRect" parent="GUI/HBoxContainer/StatusContainer/Icons"]
+texture_filter = 1
+custom_minimum_size = Vector2(24, 24)
+layout_mode = 2
+texture = ExtResource("fuel_icon")
+stretch_mode = 3
+
+[node name="SpeedIcon" type="TextureRect" parent="GUI/HBoxContainer/StatusContainer/Icons"]
+texture_filter = 1
+custom_minimum_size = Vector2(24, 24)
+layout_mode = 2
+texture = ExtResource("speed_icon")
+stretch_mode = 3
 
 [node name="Labels" type="VBoxContainer" parent="GUI/HBoxContainer/StatusContainer" unique_id=40838178]
 layout_mode = 2

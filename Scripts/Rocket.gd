@@ -22,6 +22,12 @@ var extra_drag
 var powerups
 var level_node
 var started = false
+
+const BULLET_SCENE = preload("res://Levels/Bullet.tscn")
+const SHOT_COOLDOWN = 0.25
+const SHOT_SPEED = 380.0
+const NOSE_DISTANCE = 22.0
+var shot_timer = 0.0
 const GAMEPAD_TRIGGER_DEADZONE = 0.05
 const XBOX_RIGHT_TRIGGER_AXIS = 5
 
@@ -59,6 +65,7 @@ func reset_to_start():
 
 # Setup game based on the levels properties
 func _ready():
+	add_to_group("player")
 	start_position = position
 	set_physics_process(true)
 	gui = self.get_parent().get_node("CanvasLayer/GUI")
@@ -120,6 +127,12 @@ func _process(delta):
 		started = true
 		gui.start()
 
+	# Shooting (space / ui_select; Y on a controller)
+	shot_timer = max(shot_timer - delta, 0.0)
+	if Input.is_action_pressed("ui_select") and shot_timer <= 0.0:
+		shoot()
+		shot_timer = SHOT_COOLDOWN
+
 	# Add up forces
 	var force = level_node.gravity
 	var throttle = max(Input.get_action_strength("ui_up"), _get_controller_throttle())
@@ -169,6 +182,16 @@ func _process(delta):
 			else:
 				speed = speed.bounce(collision.get_normal())*0.3
 
+func shoot():
+	var dir = Vector2(0, -1).rotated(rotation)
+	var bullet = BULLET_SCENE.instantiate()
+	bullet.direction = dir
+	bullet.speed = SHOT_SPEED
+	bullet.lifetime = 2.5
+	bullet.friendly = true
+	level_node.add_child(bullet)
+	bullet.global_position = global_position + dir * NOSE_DISTANCE
+
 # Called by crashes and by enemy bullets.
 func damage(amount):
 	if life <= 0:
@@ -177,6 +200,7 @@ func damage(amount):
 	gui.set_life(life, max_life)
 	if life <= 0:
 		life = 0
+		self.get_node("AudioStreamPlayer").playing = false  # engine off
 		self.get_node("AnimatedSprite2D").visible = false
 		self.get_node("AudioStreamPlayer2").playing = true
 		var timer = self.get_node("Timer")
