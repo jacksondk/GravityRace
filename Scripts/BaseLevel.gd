@@ -26,6 +26,7 @@ func new_rocket():
 	# record the time the run started
 	var rocket = get_node("Rocket")
 	rocket.reset_to_start()
+	get_tree().call_group("bullets", "queue_free")
 	gui.stop()
 	start_time = Time.get_ticks_msec()
 

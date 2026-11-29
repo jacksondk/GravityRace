@@ -161,17 +161,25 @@ func _process(delta):
 			print(str(life))
 			var collision_speed = floor(speed.length()/5)
 			if collision_speed > 5:
-				life = life - int(collision_speed)
-				gui.set_life(life, max_life)
-				if life <= 0:
-					life = 0
-					self.get_node("AnimatedSprite2D").visible = false
-					self.get_node("AudioStreamPlayer2").playing = true
-					self.get_node("Timer").connect("timeout", Callable(self, "restart"))
-					self.get_node("Timer").start()
+				damage(int(collision_speed))
 				speed = speed.bounce(collision.get_normal())*0.9
 			else:
 				speed = speed.bounce(collision.get_normal())*0.3
+
+# Called by crashes and by enemy bullets.
+func damage(amount):
+	if life <= 0:
+		return
+	life = life - amount
+	gui.set_life(life, max_life)
+	if life <= 0:
+		life = 0
+		self.get_node("AnimatedSprite2D").visible = false
+		self.get_node("AudioStreamPlayer2").playing = true
+		var timer = self.get_node("Timer")
+		if not timer.is_connected("timeout", Callable(self, "restart")):
+			timer.connect("timeout", Callable(self, "restart"))
+		timer.start()
 
 func restart():
 	# Make the rocket visible and return to start

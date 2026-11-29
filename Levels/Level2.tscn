@@ -6,6 +6,7 @@
 [ext_resource type="PackedScene" path="res://Levels/Powerup.tscn" id="6"]
 [ext_resource type="PackedScene" uid="uid://bxrck8h3lo6nq" path="res://Levels/Goal.tscn" id="7_m3ha0"]
 [ext_resource type="Texture2D" uid="uid://ce1qb40ksg7wh" path="res://Graphics/tiles_demo.png" id="7_w0h0a"]
+[ext_resource type="PackedScene" path="res://Levels/Turret.tscn" id="8_turret"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_m3ha0"]
 resource_name = "Tiles"
@@ -395,5 +396,8 @@ tile_set = SubResource("TileSet_vd23k")
 
 [node name="Goal" parent="." unique_id=530942433 instance=ExtResource("7_m3ha0")]
 position = Vector2(397, 547)
+
+[node name="Turret" parent="." instance=ExtResource("8_turret")]
+position = Vector2(486, 424)
 
 [connection signal="input_event" from="Rocket" to="Rocket" method="_on_Rocket_input_event"]
